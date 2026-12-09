@@ -1,0 +1,99 @@
+openapi: 3.1.0
+info:
+  title: Trace personal memory additions
+  version: 1.0.0
+servers:
+  - url: /api/memory
+security:
+  - session: []
+paths:
+  /status:
+    get:
+      summary: Feature availability, preferences, coverage, quota and extraction gate
+      responses: { '200': { description: Memory status } }
+  /preferences:
+    patch:
+      summary: Update enabled, provider, embeddings, resurfacing or IANA timezone
+      responses: { '200': { description: Updated preferences }, '422': { description: Invalid settings } }
+  /jobs/claim:
+    post:
+      summary: Lease the newest pending owned entry for five minutes
+      responses: { '200': { description: Job or null }, '409': { description: Disabled or storage quota exhausted } }
+  /jobs/complete:
+    post:
+      summary: Validate and publish a leased entry revision atomically
+      responses: { '200': { description: Accepted }, '409': { description: Stale, expired or duplicate }, '422': { description: Invalid extraction } }
+  /jobs/release:
+    post:
+      summary: Release an owned lease after a runner failure
+      responses: { '200': { description: Released } }
+  /observations:
+    get:
+      summary: Evidence-linked observations with correction overlays and optional from/to/conceptId filters
+      responses: { '200': { description: Observations and partial-view indicator } }
+  /concepts:
+    get:
+      summary: Personal concepts with counts, aliases and candidate/established status
+      responses: { '200': { description: Concept list } }
+  /sources/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      summary: Retrieve a full current owned source moment
+      responses: { '200': { description: Source moment }, '404': { description: Missing or not owned } }
+  /observations/{entryId}/{key}:
+    parameters:
+      - { name: entryId, in: path, required: true, schema: { type: string } }
+      - { name: key, in: path, required: true, schema: { type: string } }
+    patch:
+      summary: Confirm, correct or dismiss a source-bound observation
+      responses: { '200': { description: Correction saved }, '404': { description: Missing or not owned } }
+  /concepts/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    patch:
+      summary: Rename, confirm, hide or edit aliases for a personal concept
+      responses: { '200': { description: Concept updated } }
+  /follow-ups/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    patch:
+      summary: Snooze, dismiss or complete with an owned outcome revision
+      responses: { '200': { description: Follow-up updated }, '422': { description: Missing or invalid evidence } }
+  /embeddings:
+    get:
+      summary: Page through current owned embeddings for the account-isolated index
+      responses: { '200': { description: Items and nextCursor } }
+  /query-grant:
+    post:
+      summary: Issue a short-lived Render grant for an explicitly hosted semantic query
+      responses: { '200': { description: Input-bound grant and configured service URL } }
+  /reviews:
+    get:
+      summary: Original excerpts, confirmed topics and coverage in a half-open date range
+      responses: { '200': { description: Source-linked review } }
+  /signals:
+    get:
+      summary: Confirmed compatible observations grouped by concept and unit
+      responses: { '200': { description: Descriptive signals } }
+  /resurfacing:
+    get:
+      summary: Earlier confirmed moments related to recent confirmed concepts
+      responses: { '200': { description: Resurfaced moments } }
+  /follow-ups:
+    get:
+      summary: Owned follow-ups whose source is still valid
+      responses: { '200': { description: Follow-up list } }
+    post:
+      summary: Explicitly schedule revisiting a decision/intention
+      responses: { '201': { description: Created or rescheduled } }
+  /export:
+    get:
+      summary: Download complete versioned analysis with separate corrections and concepts
+      responses: { '200': { description: Streamed analysis JSON } }
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: trace_session

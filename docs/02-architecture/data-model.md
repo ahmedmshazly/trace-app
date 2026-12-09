@@ -1,5 +1,14 @@
 # Data Model: Trace (Canonical)
 
+> V2 additive extension: entries now carry `revision`, `analysisPending`, an
+> expiring `analysisLease`, and a bounded published `analysis` snapshot. The
+> snapshot includes evidence spans, typed observations, engine version,
+> optional embeddings and its source revision. These internal fields do not
+> change legacy entry exports. `MemoryConcept`, `MemoryCorrection` and
+> `MemoryFollowUp` collections are user-scoped, uniquely indexed and removed
+> on account/full-corpus deletion. See [ADR-0007](../adr/0007-evidence-based-memory.md)
+> and the [memory runbook](../05-operations/personal-memory.md).
+
 **Status:** Baseline · **Authoritative** · **Last updated:** 2026-06-18
 
 This is the **canonical, project-wide** data model. Feature-scoped views (e.g.

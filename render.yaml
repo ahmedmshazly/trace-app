@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: trace-analysis
+    runtime: node
+    plan: free
+    buildCommand: npm ci --prefix services/analysis
+    startCommand: npm start --prefix services/analysis
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_VERSION
+        value: 22.23.0
+      - key: APP_ORIGIN
+        sync: false
+      - key: ANALYSIS_SERVICE_SECRET
+        sync: false

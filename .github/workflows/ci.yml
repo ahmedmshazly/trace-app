@@ -8,6 +8,20 @@ on:
 # Realizes the documented pipeline (docs/04-engineering/ci-cd.md) for the
 # backend and frontend packages, plus a monorepo build that mirrors Vercel.
 jobs:
+  intelligence:
+    name: intelligence · extractor · Render contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: services/analysis/package-lock.json
+      - run: npm ci --prefix services/analysis
+      - run: npm run test:intelligence
+      - run: node --experimental-strip-types --test frontend/tests/unit/dates.test.ts
+      - run: npm run test:analysis
   backend:
     name: backend · lint · typecheck · test · build
     runs-on: ubuntu-latest
@@ -35,6 +49,9 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      - name: Lint shared intelligence and Render runner
+        run: npx --no-install eslint --config eslint.config.mjs ../packages/intelligence ../services/analysis --no-warn-ignored
 
       - name: Format check
         run: npm run format:check
@@ -83,7 +100,7 @@ jobs:
   vercel-build:
     name: monorepo · vercel-build parity
     runs-on: ubuntu-latest
-    needs: [backend, frontend]
+    needs: [backend, frontend, intelligence]
     steps:
       - uses: actions/checkout@v4
 

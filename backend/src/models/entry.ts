@@ -1,4 +1,5 @@
 import { Schema, model, type Types, type HydratedDocument } from 'mongoose';
+import type { AnalysisResult } from '@trace/intelligence';
 
 /**
  * A single timestamped moment, owned by exactly one User.
@@ -16,6 +17,10 @@ export interface Entry {
   deleted: boolean;
   /** Reserved for future capture methods (e.g. "voice"); unused in V1. */
   source: string;
+  revision: number;
+  analysisPending: boolean;
+  analysisLease?: { token: string; until: Date; provider: string };
+  analysis?: AnalysisResult & { revision: number; bytes: number; analyzedAt: string };
 }
 
 export type EntryDocument = HydratedDocument<Entry>;
@@ -41,6 +46,12 @@ const entrySchema = new Schema<Entry>(
     occurredAt: { type: Date, required: true, default: () => new Date() },
     deleted: { type: Boolean, required: true, default: false },
     source: { type: String, required: true, default: 'manual' },
+    revision: { type: Number, default: 1 },
+    analysisPending: { type: Boolean, default: true },
+    analysisLease: {
+      type: new Schema({ token: String, until: Date, provider: String }, { _id: false }),
+    },
+    analysis: { type: Schema.Types.Mixed },
   },
   {
     // timestamps manages createdAt (set once) and updatedAt (refreshed on save).
@@ -59,6 +70,7 @@ const entrySchema = new Schema<Entry>(
 
 // Serves the reverse-chronological, day-grouped, cursor-paginated timeline (R-06).
 entrySchema.index({ userId: 1, occurredAt: -1, _id: -1 });
+entrySchema.index({ userId: 1, analysisPending: 1, 'analysisLease.until': 1 });
 
 // Full-text search over body (feature 002); equality on userId still filters first.
 entrySchema.index({ body: 'text' });

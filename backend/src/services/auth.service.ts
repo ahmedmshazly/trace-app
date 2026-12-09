@@ -6,6 +6,7 @@ import { signToken } from '../lib/token';
 import { generateResetToken, hashResetToken, RESET_TOKEN_TTL_MS } from '../lib/reset-token';
 import { sendPasswordResetEmail } from '../lib/mailer';
 import { config } from '../config';
+import { memoryTransaction, purgeMemory } from './memory-lifecycle';
 import {
   EmailInUseError,
   InvalidCredentialsError,
@@ -183,7 +184,10 @@ export async function verifyUserPassword(userId: string, password: string): Prom
  * tokens). Irreversible, so it is exposed only behind password step-up + client confirm.
  */
 export async function deleteAccount(userId: string): Promise<void> {
-  await EntryModel.deleteMany({ userId });
-  await PasswordResetTokenModel.deleteMany({ userId });
-  await UserModel.deleteOne({ _id: userId });
+  await memoryTransaction(userId, async (session) => {
+    await EntryModel.deleteMany({ userId }, { session });
+    await purgeMemory(userId, session);
+    await PasswordResetTokenModel.deleteMany({ userId }, { session });
+    await UserModel.deleteOne({ _id: userId }, { session });
+  });
 }

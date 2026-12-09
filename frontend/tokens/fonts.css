@@ -6,12 +6,81 @@
    stack handles timestamps and keyboard glyphs.
 
    NOTE: these are the typefaces used in the source wireframes
-   and are loaded here from Google Fonts. If Trace has licensed
-   brand fonts, drop the binaries beside this file and replace
-   the @import with local @font-face rules.
+   and are self-hosted from Google Fonts. License notices live
+   beside the binaries in frontend/fonts. No external font request is made.
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&family=Roboto+Slab:wght@300;400;500;600;700&display=swap');
+@font-face {
+  font-family: 'Roboto Slab';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url(../fonts/RobotoSlab-normal-300.ttf) format('truetype');
+}
+
+@font-face {
+  font-family: 'Roboto Slab';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/RobotoSlab-normal-400.ttf) format('truetype');
+}
+
+@font-face {
+  font-family: 'Roboto Slab';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(../fonts/RobotoSlab-normal-500.ttf) format('truetype');
+}
+
+@font-face {
+  font-family: 'Roboto Slab';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(../fonts/RobotoSlab-normal-600.ttf) format('truetype');
+}
+
+@font-face {
+  font-family: 'Roboto Slab';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(../fonts/RobotoSlab-normal-700.ttf) format('truetype');
+}
+
+@font-face {
+  font-family: 'Tinos';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/Tinos-italic-400.ttf) format('truetype');
+}
+
+@font-face {
+  font-family: 'Tinos';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url(../fonts/Tinos-italic-700.ttf) format('truetype');
+}
+
+@font-face {
+  font-family: 'Tinos';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/Tinos-normal-400.ttf) format('truetype');
+}
+
+@font-face {
+  font-family: 'Tinos';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(../fonts/Tinos-normal-700.ttf) format('truetype');
+}0,700;1,400;1,700&family=Roboto+Slab:wght@300;400;500;600;700&display=swap');
 
 /* Self-hosted monospace: timestamps, keyboard glyphs, code */
 @font-face {

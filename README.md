@@ -31,12 +31,25 @@ time-keyed, and you can export everything as Markdown or JSON at any time.
 - **Accounts.** Sign up, log in, reset a forgotten password by email, or delete
   your account with all its data. Light and dark themes are there as well.
 
+## Personal memory preview (V2)
+
+The optional **Memory** workspace adds a browser extraction worker, evidence-linked
+observations, personal concepts, correction overlays, date-based reviews,
+confirmed signal charts, semantic recall, resurfacing and decision follow-ups.
+It uses local rules and an optional pinned embedding model; a free Render runner
+is available as a switchable adapter. No paid inference service is required.
+
+Set `INTELLIGENCE_ENABLED=true` on the API, then enable Personal memory in the
+workspace. The flag defaults to off. All unvalidated extraction families remain
+candidates until confirmed. MongoDB must run as a replica set; the Compose setup
+does this automatically. See [setup, privacy, quotas and quality gates](docs/05-operations/personal-memory.md).
+
 ## How it's built
 
 | Layer | Choice |
 |---|---|
 | Client | React 18 + TypeScript, built with Vite |
-| API | Express 4 + TypeScript (strict), zod validation at the edges |
+| API | Express 5 + TypeScript (strict), zod validation at the edges |
 | Data | MongoDB Atlas via Mongoose |
 | Hosting | Vercel: the client as static files, the API as a serverless function on the same origin |
 | Tests | Vitest, Supertest and mongodb-memory-server for the API; Playwright end to end |
@@ -91,7 +104,7 @@ design system. Decisions that are hard to undo later are written up as
 
 ## Running it locally
 
-You need Node 22 and a MongoDB instance (Docker works: `docker compose up -d`).
+You need Node 22 and a MongoDB replica set (Docker works: `docker compose up -d mongo`).
 
 ```bash
 npm install            # root tooling

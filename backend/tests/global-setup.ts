@@ -1,6 +1,6 @@
 import { writeFileSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
-import { MongoMemoryServer } from 'mongodb-memory-server';
+import { MongoMemoryReplSet } from 'mongodb-memory-server';
 
 const URI_FILE = path.join(process.cwd(), 'tests', '.mongo-uri');
 
@@ -10,7 +10,7 @@ const URI_FILE = path.join(process.cwd(), 'tests', '.mongo-uri');
  * per-file 10s+ cold starts and hook timeouts).
  */
 export default async function globalSetup(): Promise<() => Promise<void>> {
-  const mongo = await MongoMemoryServer.create();
+  const mongo = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
   writeFileSync(URI_FILE, mongo.getUri(), 'utf8');
 
   return async () => {

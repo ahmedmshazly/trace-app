@@ -40,7 +40,7 @@ interface RequestOptions {
   auth?: boolean;
 }
 
-async function request(method: string, path: string, { body, auth = true }: RequestOptions = {}) {
+export async function request(method: string, path: string, { body, auth = true }: RequestOptions = {}) {
   const headers: Record<string, string> = {};
   if (body !== undefined) headers['content-type'] = 'application/json';
 
@@ -135,18 +135,24 @@ export const api = {
     includeDeleted,
     q,
     tag,
+    from,
+    to,
   }: {
     limit?: number;
     cursor?: string;
     includeDeleted?: boolean;
     q?: string;
     tag?: string;
+    from?: string;
+    to?: string;
   } = {}) => {
     const params = new URLSearchParams();
     if (limit != null) params.set('limit', String(limit));
     if (cursor) params.set('cursor', cursor);
     if (q) params.set('q', q);
     if (tag) params.set('tag', tag);
+    if (from) params.set('from', from);
+    if (to) params.set('to', to);
     if (includeDeleted) params.set('includeDeleted', 'true');
     const qs = params.toString();
     return request('GET', `/entries${qs ? `?${qs}` : ''}`);

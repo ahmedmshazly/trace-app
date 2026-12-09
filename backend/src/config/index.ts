@@ -29,6 +29,10 @@ const EnvSchema = z
     SMTP_USER: z.string().optional(),
     SMTP_PASS: z.string().optional(),
     MAIL_FROM: z.string().optional(),
+    INTELLIGENCE_ENABLED: z.enum(['true', 'false']).default('false'),
+    ANALYSIS_QUOTA_BYTES: z.coerce.number().int().positive().default(50_000_000),
+    RENDER_ANALYSIS_URL: z.string().url().optional(),
+    ANALYSIS_SERVICE_SECRET: z.string().min(32).optional(),
   })
   .superRefine((env, ctx) => {
     if (env.MAIL_TRANSPORT === 'smtp') {
@@ -104,6 +108,12 @@ export type AppConfig = Readonly<{
   };
   isProduction: boolean;
   isTest: boolean;
+  intelligence: {
+    enabled: boolean;
+    quotaBytes: number;
+    renderUrl?: string;
+    serviceSecret?: string;
+  };
 }>;
 
 function buildConfig(source: NodeJS.ProcessEnv): AppConfig {
@@ -156,6 +166,12 @@ function buildConfig(source: NodeJS.ProcessEnv): AppConfig {
     mail,
     isProduction: env.NODE_ENV === 'production',
     isTest: env.NODE_ENV === 'test',
+    intelligence: {
+      enabled: env.INTELLIGENCE_ENABLED === 'true',
+      quotaBytes: env.ANALYSIS_QUOTA_BYTES,
+      renderUrl: env.RENDER_ANALYSIS_URL,
+      serviceSecret: env.ANALYSIS_SERVICE_SECRET,
+    },
   });
 }
 

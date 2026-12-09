@@ -1,0 +1,4 @@
+{"body":"Slept five hours.","expected":[{"kind":"measurement","value":5,"evidence":"Slept five hours."}],"reviewedByHuman":false,"split":"example"}
+{"body":"She felt drained.","expected":[],"reviewedByHuman":false,"split":"example"}
+{"body":"If I slept five hours I would feel bad.","expected":[],"reviewedByHuman":false,"split":"example"}
+{"body":"Felt screen hangover after coding.","expected":[{"kind":"state","value":"screen hangover","evidence":"Felt screen hangover after coding."}],"reviewedByHuman":false,"split":"example"}

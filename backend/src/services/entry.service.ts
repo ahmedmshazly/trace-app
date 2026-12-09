@@ -1,4 +1,5 @@
-import { Types, type QueryFilter } from 'mongoose';
+import { Types, type QueryFilter, type ClientSession } from 'mongoose';
+import { memoryTransaction, purgeMemory } from './memory-lifecycle';
 import { EntryModel, type Entry, type EntryDocument } from '../models/entry';
 import { NotFoundError, ValidationError } from '../lib/errors';
 
@@ -35,6 +36,8 @@ export interface ListOptions {
   q?: string;
   /** Restrict to entries whose body contains this #tag. */
   tag?: string;
+  from?: string;
+  to?: string;
 }
 
 export interface TagCount {
@@ -122,12 +125,19 @@ function assertNonEmptyBody(body: string): string {
  */
 export async function createEntry(userId: string, input: CreateEntryInput): Promise<EntryDTO> {
   const body = assertNonEmptyBody(input.body);
-  const entry = await EntryModel.create({
-    userId: new Types.ObjectId(userId),
-    body,
-    ...(input.occurredAt ? { occurredAt: input.occurredAt } : {}),
+  return memoryTransaction(userId, async (session) => {
+    const [entry] = await EntryModel.create(
+      [
+        {
+          userId: new Types.ObjectId(userId),
+          body,
+          ...(input.occurredAt ? { occurredAt: input.occurredAt } : {}),
+        },
+      ],
+      { session },
+    );
+    return toEntryDTO(entry!);
   });
-  return toEntryDTO(entry);
 }
 
 /**
@@ -177,6 +187,11 @@ function buildListFilter(userId: string, options: ListOptions): EntryFilter {
   if (!options.includeDeleted) {
     filter.deleted = false;
   }
+  if (options.from || options.to)
+    filter.occurredAt = {
+      ...(options.from ? { $gte: new Date(options.from) } : {}),
+      ...(options.to ? { $lt: new Date(options.to) } : {}),
+    };
   const q = options.q?.trim();
   if (q) {
     const search = sanitizeTextQuery(q);
@@ -261,8 +276,11 @@ export async function listTagCounts(userId: string): Promise<TagCount[]> {
  * Returns the number removed.
  */
 export async function deleteAllEntries(userId: string): Promise<number> {
-  const result = await EntryModel.deleteMany({ userId: new Types.ObjectId(userId) });
-  return result.deletedCount ?? 0;
+  return memoryTransaction(userId, async (session) => {
+    const result = await EntryModel.deleteMany({ userId: new Types.ObjectId(userId) }, { session });
+    await purgeMemory(userId, session);
+    return result.deletedCount ?? 0;
+  });
 }
 
 /**
@@ -270,14 +288,18 @@ export async function deleteAllEntries(userId: string): Promise<number> {
  * for all mutations: a foreign or non-existent id is indistinguishable (404),
  * so we never reveal that another user's resource exists (isolation, FR-040).
  */
-async function findOwnedOrThrow(userId: string, id: string): Promise<EntryDocument> {
+async function findOwnedOrThrow(
+  userId: string,
+  id: string,
+  session?: ClientSession,
+): Promise<EntryDocument> {
   if (!Types.ObjectId.isValid(id)) {
     throw new NotFoundError('Entry not found');
   }
   const entry = await EntryModel.findOne({
     _id: new Types.ObjectId(id),
     userId: new Types.ObjectId(userId),
-  });
+  }).session(session ?? null);
   if (!entry) {
     throw new NotFoundError('Entry not found');
   }
@@ -293,34 +315,52 @@ export async function updateEntry(
   id: string,
   input: UpdateEntryInput,
 ): Promise<EntryDTO> {
-  const entry = await findOwnedOrThrow(userId, id);
+  return memoryTransaction(userId, async (session) => {
+    const entry = await findOwnedOrThrow(userId, id, session);
 
-  if (input.body !== undefined) {
-    entry.body = assertNonEmptyBody(input.body);
-  }
-  if (input.occurredAt !== undefined) {
-    entry.occurredAt = input.occurredAt;
-  }
+    if (input.body !== undefined) {
+      entry.body = assertNonEmptyBody(input.body);
+    }
+    if (input.occurredAt !== undefined) {
+      entry.occurredAt = input.occurredAt;
+    }
 
-  await entry.save();
-  return toEntryDTO(entry);
+    entry.revision = (entry.revision ?? 1) + 1;
+    entry.analysisPending = true;
+    entry.analysisLease = undefined;
+    entry.analysis = undefined;
+    await entry.save({ session });
+    return toEntryDTO(entry);
+  });
 }
 
 /** Soft-deletes (hides) an entry; recoverable via restore (FR-032, ADR-0004). */
 export async function softDeleteEntry(userId: string, id: string): Promise<void> {
-  const entry = await findOwnedOrThrow(userId, id);
-  if (!entry.deleted) {
-    entry.deleted = true;
-    await entry.save();
-  }
+  await memoryTransaction(userId, async (session) => {
+    const entry = await findOwnedOrThrow(userId, id, session);
+    if (!entry.deleted) {
+      entry.deleted = true;
+      entry.revision = (entry.revision ?? 1) + 1;
+      entry.analysis = undefined;
+      entry.analysisLease = undefined;
+      entry.analysisPending = true;
+      await entry.save({ session });
+    }
+  });
 }
 
 /** Restores a soft-deleted entry to the timeline (FR-032). */
 export async function restoreEntry(userId: string, id: string): Promise<EntryDTO> {
-  const entry = await findOwnedOrThrow(userId, id);
-  if (entry.deleted) {
-    entry.deleted = false;
-    await entry.save();
-  }
-  return toEntryDTO(entry);
+  return memoryTransaction(userId, async (session) => {
+    const entry = await findOwnedOrThrow(userId, id, session);
+    if (entry.deleted) {
+      entry.deleted = false;
+      entry.revision = (entry.revision ?? 1) + 1;
+      entry.analysisPending = true;
+      entry.analysis = undefined;
+      entry.analysisLease = undefined;
+      await entry.save({ session });
+    }
+    return toEntryDTO(entry);
+  });
 }

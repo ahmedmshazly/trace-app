@@ -41,6 +41,8 @@ const listQuerySchema = z.object({
   cursor: z.string().min(1).optional(),
   q: z.string().trim().min(1).max(200).optional(),
   tag: z.string().trim().min(1).max(80).optional(),
+  from: z.string().datetime({ offset: true }).optional(),
+  to: z.string().datetime({ offset: true }).optional(),
   includeDeleted: z
     .enum(['true', 'false'])
     .optional()
@@ -181,6 +183,8 @@ router.get(
       ...(query.cursor !== undefined ? { cursor: query.cursor } : {}),
       ...(query.q !== undefined ? { q: query.q } : {}),
       ...(query.tag !== undefined ? { tag: query.tag } : {}),
+      ...(query.from !== undefined ? { from: query.from } : {}),
+      ...(query.to !== undefined ? { to: query.to } : {}),
       includeDeleted: query.includeDeleted,
     });
     res.status(200).json(page);

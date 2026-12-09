@@ -8,6 +8,7 @@ import { errorHandler, notFoundHandler } from './middleware/error';
 import healthRoutes from './routes/health.routes';
 import authRoutes from './routes/auth.routes';
 import entryRoutes from './routes/entry.routes';
+import memoryRoutes from './routes/memory.routes';
 
 /**
  * Builds the Express application (no network listen) so tests can mount it with
@@ -28,6 +29,7 @@ export function createApp(): Express {
   app.use('/api/health', healthRoutes);
   app.use('/api/auth', authRoutes);
   app.use('/api/entries', entryRoutes);
+  app.use('/api/memory', memoryRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

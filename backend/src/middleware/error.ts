@@ -44,7 +44,15 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
     return;
   }
 
-  logger.error({ requestId: req.id, err }, 'Unhandled error');
+  // Model/driver exceptions may contain private text; retain frames only.
+  logger.error(
+    {
+      requestId: req.id,
+      errorName: err instanceof Error ? err.name : 'UnknownError',
+      frames: err instanceof Error ? err.stack?.split('\n').slice(1).join('\n') : undefined,
+    },
+    'Unhandled error',
+  );
   res.status(500).json({
     error: { code: 'INTERNAL_ERROR', message: 'An unexpected error occurred' },
   });
