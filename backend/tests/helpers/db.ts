@@ -6,6 +6,7 @@ import { UserModel } from '../../src/models/user';
 import { EntryModel } from '../../src/models/entry';
 import { PasswordResetTokenModel } from '../../src/models/password-reset-token';
 import { RateLimitBucketModel } from '../../src/models/rate-limit-bucket';
+import { ConceptModel, CorrectionModel, FollowUpModel } from '../../src/models/memory';
 
 const URI_FILE = path.join(process.cwd(), 'tests', '.mongo-uri');
 
@@ -28,6 +29,9 @@ export async function startTestDb(): Promise<void> {
     EntryModel.init(),
     PasswordResetTokenModel.init(),
     RateLimitBucketModel.init(),
+    ConceptModel.init(),
+    CorrectionModel.init(),
+    FollowUpModel.init(),
   ]);
 }
 

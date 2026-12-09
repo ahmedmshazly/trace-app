@@ -10,6 +10,15 @@ export interface User {
    * `sev` so prior sessions can be invalidated without a denylist (R-003).
    */
   sessionEpoch: number;
+  memoryWriteEpoch: number;
+  memoryIndexEpoch: number;
+  memory: {
+    enabled: boolean;
+    provider: 'browser' | 'render';
+    embeddings: boolean;
+    resurfacing: boolean;
+    timezone: string;
+  };
   createdAt: Date;
   updatedAt: Date;
 }
@@ -33,6 +42,21 @@ const userSchema = new Schema<User>(
     // `select: false` keeps the hash out of query results unless explicitly requested.
     passwordHash: { type: String, required: true, select: false },
     sessionEpoch: { type: Number, required: true, default: 0 },
+    memoryWriteEpoch: { type: Number, default: 0 },
+    memoryIndexEpoch: { type: Number, default: 0 },
+    memory: {
+      type: new Schema(
+        {
+          enabled: { type: Boolean, default: false },
+          provider: { type: String, enum: ['browser', 'render'], default: 'browser' },
+          embeddings: { type: Boolean, default: false },
+          resurfacing: { type: Boolean, default: true },
+          timezone: { type: String, default: 'UTC' },
+        },
+        { _id: false },
+      ),
+      default: () => ({}),
+    },
   },
   {
     timestamps: true,

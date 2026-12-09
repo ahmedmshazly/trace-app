@@ -31,7 +31,7 @@ function BootSplash() {
 }
 
 function Routes() {
-  const { isLoading, isAuthenticated } = useAuth();
+  const { isLoading, isAuthenticated, user } = useAuth();
   // Unauthenticated flow: public landing -> auth gateway. `authMode` carries the
   // visitor's intent (Start your trace -> register, Log in -> login). A reset
   // link (?reset-token=...) skips the landing page and opens the gateway.
@@ -46,7 +46,7 @@ function Routes() {
   const [authMode, setAuthMode] = useState('login');
 
   if (isLoading) return <BootSplash />;
-  if (isAuthenticated) return <AppScreen />;
+  if (isAuthenticated) return <AppScreen key={user?.id} />;
 
   if (view === 'landing') {
     return (

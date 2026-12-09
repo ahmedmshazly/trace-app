@@ -1,0 +1,11 @@
+Self-hosted, unmodified font files downloaded from the Google Fonts CSS API.
+
+Tinos
+Copyright 2026 The Tinos Project Authors (https://github.com/googlefonts/tinos)
+SIL Open Font License 1.1; see tinos-LICENSE.txt.
+
+Roboto Slab
+Copyright 2018 The Roboto Slab Project Authors (https://github.com/googlefonts/robotoslab)
+Apache License 2.0; see robotoslab-LICENSE.txt.
+
+The original copyright and license metadata are retained in each font file.

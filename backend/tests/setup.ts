@@ -11,3 +11,4 @@ process.env.ALLOWED_ORIGINS = 'http://localhost:5173';
 process.env.APP_ORIGIN = 'http://localhost:5173';
 process.env.MAIL_TRANSPORT = 'log';
 process.env.LOG_LEVEL = 'silent';
+process.env.INTELLIGENCE_ENABLED = 'true';

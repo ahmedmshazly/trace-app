@@ -4,6 +4,8 @@
 // server-side search / tag index / export, theme, and logout.
 import { useAuth } from '../auth/AuthContext';
 import { api } from '../api/client';
+import { useMemory } from '../memory/useMemory';
+import { MemoryScreen } from '../memory/MemoryScreen';
 import {
   groupByDay,
   timeLabel,
@@ -682,6 +684,8 @@ function EmptyState({ onStarter }: { onStarter: (text: string) => void }) {
 // ── App shell ─────────────────────────────────────────────────────────
 export function AppScreen() {
   const { user, logout } = useAuth();
+  const memory = useMemory(user?.id);
+  const [memoryOpen, setMemoryOpen] = useState(false);
 
   const [entries, setEntries] = useState<EntryRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -988,9 +992,11 @@ export function AppScreen() {
         <div style={{ maxWidth: 'var(--layout-max)', margin: '0 auto', display: 'flex', alignItems: 'center', gap: 12, padding: '12px var(--layout-gutter)' }}>
           <Logo size={24} />
           <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <Button variant="ghost" size="sm" onClick={() => { setMemoryOpen(s => !s); setSettingsOpen(false); }}>Memory</Button>
             <button
               onClick={() => { setPaletteTag(null); setPaletteOpen(true); }}
               className="searchhint"
+              aria-label="Search moments"
               style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 10px', background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', cursor: 'pointer', color: 'var(--color-text-muted)' }}
             >
               <Icon name="search" size={15} />
@@ -998,13 +1004,13 @@ export function AppScreen() {
               <Kbd>⌘K</Kbd>
             </button>
             <IconButton icon="tagindex" label="Tag index" onClick={() => setTagsOpen(true)} />
-            <IconButton icon="settings" label="Settings" active={settingsOpen} onClick={() => setSettingsOpen((s) => !s)} />
+            <IconButton icon="settings" label="Settings" active={settingsOpen} onClick={() => { setSettingsOpen((s) => !s); setMemoryOpen(false); }} />
           </div>
         </div>
       </header>
 
       <main style={{ maxWidth: 'var(--layout-max)', margin: '0 auto', padding: '0 var(--layout-gutter)' }}>
-        {settingsOpen ? (
+        {memoryOpen ? <MemoryScreen memory={memory} onBack={() => setMemoryOpen(false)} /> : settingsOpen ? (
           <SettingsScreen
             theme={theme}
             onTheme={setTheme}

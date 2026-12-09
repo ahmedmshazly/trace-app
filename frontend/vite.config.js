@@ -10,6 +10,7 @@ import { viteStaticCopy } from 'vite-plugin-static-copy';
 const API_TARGET = process.env.VITE_API_PROXY || 'http://localhost:4000';
 
 export default defineConfig({
+  worker: { format: 'es' },
   // Compile JSX against the global React (classic runtime); do NOT import react.
   esbuild: {
     jsx: 'transform',
@@ -39,6 +40,7 @@ export default defineConfig({
   plugins: [
     viteStaticCopy({
       targets: [
+        { src: 'node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.*', dest: 'onnx' },
         { src: 'ui-bundle.js', dest: '.' },
         { src: 'styles.css', dest: '.' },
         { src: 'manifest.webmanifest', dest: '.' },
