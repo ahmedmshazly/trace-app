@@ -51,7 +51,8 @@ jobs:
         run: npm run lint
 
       - name: Lint shared intelligence and Render runner
-        run: npx --no-install eslint --config eslint.config.mjs ../packages/intelligence ../services/analysis --no-warn-ignored
+        working-directory: .
+        run: ./backend/node_modules/.bin/eslint --config backend/eslint.config.mjs packages/intelligence services/analysis --ignore-pattern '**/node_modules/**'
 
       - name: Format check
         run: npm run format:check
